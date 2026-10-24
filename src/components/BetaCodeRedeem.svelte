@@ -112,7 +112,7 @@
         placeholder="DISCOUNT-CODE"
         bind:value={code}
         disabled={loading || redeemed}
-        class="py-2 px-3 text-black !bg-[#fcfeff] border focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out uppercase disabled:opacity-50"
+        class="py-2 px-3 text-black bg-[#fcfeff]! border focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out uppercase disabled:opacity-50"
       />
       <button
         type="submit"

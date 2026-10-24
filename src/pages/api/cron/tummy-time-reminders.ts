@@ -7,26 +7,27 @@ import {
   availableDates,
   locationDetails as LOCATION_DETAILS,
   locationAttachments as LOCATION_ATTACHMENTS,
+  type TummyTimeDate,
 } from '../../../lib/tummyTimeSchedule'
 import {
   sendTummyTimeReminder,
   sendTummyTimeReminderFailureNotification,
 } from '../../../utils/sendEmail'
 
-// Which physical location hosts each Tummy Time date, derived from the same
-// schedule the sign-up form uses. Looked up here (rather than read off the
-// Airtable record) because a record's `Location` field is the union of every
-// location a family signed up for across all their dates, not the one
-// specific to the date being reminded about — using it directly would show
-// the wrong directions to a family attending multiple locations.
-const LOCATION_BY_DATE: Record<string, string> = Object.fromEntries(
-  availableDates.map((d) => [d.value, d.location]),
+// The schedule entry (location + session time) for each Tummy Time date,
+// derived from the same schedule the sign-up form uses. Looked up here (rather
+// than read off the Airtable record) because a record's `Location` field is the
+// union of every location a family signed up for across all their dates, not
+// the one specific to the date being reminded about — using it directly would
+// show the wrong directions to a family attending multiple locations.
+const SCHEDULE_BY_DATE: Record<string, TummyTimeDate> = Object.fromEntries(
+  availableDates.map((d) => [d.value, d]),
 )
 
 // Computes MM/DD/YYYY for "tomorrow" in the practice's local timezone, since
 // this cron runs on Vercel's UTC clock but the event dates stored in Airtable
 // are local calendar dates. Runs at 5pm ET, a night-before reminder ahead of
-// the next day's 9am session.
+// the next day's session.
 function tomorrowDateString(): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -55,12 +56,14 @@ export const GET: APIRoute = async ({ request }) => {
   const dateStr = tomorrowDateString()
   console.log(`[tummy-time-reminders] Running for date: ${dateStr}`)
 
-  const scheduledLocation = LOCATION_BY_DATE[dateStr]
-  if (!scheduledLocation) {
+  const scheduled = SCHEDULE_BY_DATE[dateStr]
+  if (!scheduled) {
     console.warn(
-      `No scheduled location configured for ${dateStr} — add it to LOCATION_BY_DATE.`,
+      `No schedule entry configured for ${dateStr} — add it to availableDates in tummyTimeSchedule.ts.`,
     )
   }
+  const scheduledLocation = scheduled?.location
+  const scheduledTime = scheduled?.time
   const locationDetails = scheduledLocation
     ? LOCATION_DETAILS[scheduledLocation]
     : undefined
@@ -93,6 +96,7 @@ export const GET: APIRoute = async ({ request }) => {
         email,
         record.fields['Child First Name'] ?? '',
         dateStr,
+        scheduledTime ?? '',
         scheduledLocation ?? (record.fields.Location ?? []).join(', '),
         locationDetails,
         locationAttachments,

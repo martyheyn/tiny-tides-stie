@@ -2,16 +2,18 @@ export type TummyTimeDate = {
   label: string
   value: string
   location: string
+  time: string
 }
 
-// Single source of truth for which dates are offered and which location hosts each one. 
+// Single source of truth for which dates are offered and which location hosts each one.
 // Consumed by both the sign-up form (to render checkboxes
 // and derive the locations a family selects) and the reminder cron (to know
-// which location's directions to include, independent of what a given
-// Airtable record has stored).
+// which location's directions and session time to include, independent of
+// what a given Airtable record has stored). `label` is what the form shows and
+// `time` is what the reminder email shows, so keep the two in sync.
 export const availableDates: TummyTimeDate[] = [
-  { label: 'October 12, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/12/2026', location: 'Patterson' },
-  { label: 'October 26, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/26/2026', location: 'Patterson' },
+  { label: 'October 12, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/12/2026', location: 'Patterson', time: '10:00–10:45am' },
+  { label: 'October 26, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/26/2026', location: 'Patterson', time: '10:00–10:45am' },
 ]
 
 // Parking/meeting directions, keyed by location name. Used in both the

@@ -166,7 +166,7 @@
                     autocomplete="email"
                     bind:value={email}
                     required
-                    class="appearance-none block w-full px-3 py-2.5 border border-slate-300 text-black !bg-[#fcfeff] focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out"
+                    class="appearance-none block w-full px-3 py-2.5 border border-slate-300 text-black bg-[#fcfeff]! focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out"
                     placeholder="you@example.com"
                 />
             </div>
@@ -200,7 +200,7 @@
                     maxlength={OTP_MAX_LENGTH}
                     bind:value={code}
                     required
-                    class="appearance-none block w-full px-3 py-2.5 border border-slate-300 text-black !bg-[#fcfeff] focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out text-2xl text-center tracking-[0.3em]"
+                    class="appearance-none block w-full px-3 py-2.5 border border-slate-300 text-black bg-[#fcfeff]! focus:outline-none focus:border-blue-300 rounded-md transition duration-150 ease-in-out text-2xl text-center tracking-[0.3em]"
                     placeholder="••••••"
                 />
             </div>

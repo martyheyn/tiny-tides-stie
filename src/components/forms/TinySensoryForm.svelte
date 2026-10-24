@@ -135,7 +135,7 @@
             type="text"
             placeholder="Jane Doe"
             bind:value={parentName}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
         </label>
 
@@ -148,7 +148,7 @@
             type="tel"
             bind:value={phone}
             placeholder="(410) 555-5555"
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
         </label>
       </div>
@@ -163,7 +163,7 @@
             type="text"
             placeholder="Child(s) Name"
             bind:value={childName}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
         </label>
 
@@ -178,7 +178,7 @@
             min="2018-01-01"
             max={monthAhead}
             bind:value={birthDate}
-            class={`mt-0.5 py-2 text-black !bg-[#fcfeff] px-2 border focus:outline-none focus:border-blue-300
+            class={`mt-0.5 py-2 text-black bg-[#fcfeff]! px-2 border focus:outline-none focus:border-blue-300
              w-full rounded-md transition duration-150 ease-in-out ${birthDate ? '' : 'text-gray-400'}`}
           />
         </label>
@@ -194,7 +194,7 @@
             type="email"
             placeholder="janedoe@gmail.com"
             bind:value={email}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
         </label>
 
@@ -205,7 +205,7 @@
             id="hearAboutUs"
             name="hearAboutUs"
             bind:value={hearAboutUs}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           >
             <option value="facebook">Facebook</option>
             <option value="instagram">Instagram</option>
@@ -230,7 +230,7 @@
               type="text"
               placeholder="How did you hear about us? (Other)"
               bind:value={hearAboutUsOther}
-              class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+              class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
             />
           </label>
         </div>
@@ -247,7 +247,7 @@
             placeholder="City or address"
             bind:value={locationQuery}
             oninput={handleInput}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
 
           <input type="hidden" name="location" value={location} />
@@ -294,7 +294,7 @@
             name="message"
             placeholder="Anything else you would like us to know?"
             bind:value={message}
-            class="mt-0.5 py-2 text-black px-2 !bg-[#fcfeff] border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black px-2 bg-[#fcfeff]! border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           ></textarea>
         </label>
       </div>
@@ -309,7 +309,7 @@
             type="text"
             placeholder="peanut, gluten, nut, etc."
             bind:value={allergies}
-            class="mt-0.5 py-2 text-black !bg-[#fcfeff] indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
+            class="mt-0.5 py-2 text-black bg-[#fcfeff]! indent-2 border focus:outline-none focus:border-blue-300 w-full rounded-md transition duration-150 ease-in-out"
           />
         </label>
       </div>

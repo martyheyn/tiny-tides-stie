@@ -221,6 +221,7 @@ export async function sendTummyTimeReminder(
   email: string,
   childName: string,
   dateLabel: string,
+  time: string,
   location: string,
   locationDetails?: string,
   attachments?: EmailAttachment[],
@@ -228,12 +229,13 @@ export async function sendTummyTimeReminder(
   const transporter = createTransporter()
 
   const whose = childName ? `${childName}'s` : 'your'
+  const when = time ? ` from ${time}` : ''
   const where = location ? ` at ${location}` : ''
 
   const html = renderEmail(
     paragraph('Hi there!') +
       paragraph(
-        `Just a friendly reminder that ${escapeHtml(whose)} Tummy Time session is tomorrow, <strong>${escapeHtml(dateLabel)}</strong>${escapeHtml(where)}.`,
+        `Just a friendly reminder that ${escapeHtml(whose)} Tummy Time session is tomorrow, <strong>${escapeHtml(dateLabel)}${escapeHtml(when)}</strong>${escapeHtml(where)}.`,
       ) +
       (locationDetails ? detailsBox(textToHtml(locationDetails)) : '') +
       paragraph("We can't wait to see you!"),
@@ -243,7 +245,7 @@ export async function sendTummyTimeReminder(
     from: MAIL_FROM,
     to: email,
     subject: `Reminder: Tiny Tides Tummy Time Tomorrow (${dateLabel})${childName ? ` - ${childName}` : ''}`,
-    text: `Hi there!\n\nJust a friendly reminder that ${whose} Tummy Time session is tomorrow, ${dateLabel}${where}.${locationDetails ? `\n\n________________________________________\n${locationDetails}` : ''}\n\nWe can't wait to see you!\n\n--\n${TEXT_SIGNATURE}`,
+    text: `Hi there!\n\nJust a friendly reminder that ${whose} Tummy Time session is tomorrow, ${dateLabel}${when}${where}.${locationDetails ? `\n\n________________________________________\n${locationDetails}` : ''}\n\nWe can't wait to see you!\n\n--\n${TEXT_SIGNATURE}`,
     html,
     ...(attachments?.length ? { attachments } : {}),
   }
