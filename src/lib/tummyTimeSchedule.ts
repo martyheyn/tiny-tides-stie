@@ -12,8 +12,7 @@ export type TummyTimeDate = {
 // what a given Airtable record has stored). `label` is what the form shows and
 // `time` is what the reminder email shows, so keep the two in sync.
 export const availableDates: TummyTimeDate[] = [
-  { label: 'October 12, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/12/2026', location: 'Patterson', time: '10:00–10:45am' },
-  { label: 'October 26, 2026 (Monday) Patterson, 10:00–10:45am', value: '10/26/2026', location: 'Patterson', time: '10:00–10:45am' },
+  { label: 'November 09, 2026 (Monday) Patterson, 10:00–10:45am', value: '11/09/2026', location: 'Patterson', time: '10:00–10:45am' },
 ]
 
 // Parking/meeting directions, keyed by location name. Used in both the
