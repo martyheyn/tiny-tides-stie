@@ -75,6 +75,27 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       message: error.message,
       timestamp: new Date().toISOString(),
     })
+
+    // The console log above expires within an hour on Vercel Hobby, so keep
+    // a permanent record. A separate table from otp_request_log so failed
+    // sends don't trip the rate limits above.
+    const { error: recordError } = await serviceClient
+      .from('otp_send_failure')
+      .insert({
+        email,
+        ip,
+        status: error.status ?? null,
+        error_code: error.code ?? null,
+        error_message: error.message,
+      })
+
+    if (recordError) {
+      console.error('[magiclink] could not record send failure', {
+        code: recordError.code,
+        message: recordError.message,
+      })
+    }
+
     return new Response(error.message, { status: 400 })
   }
 
