@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro'
 import { validEmail } from '../../utils/validInputs'
-import { locationDetails, locationAttachments } from '../../lib/tummyTimeSchedule'
-import { sendTummyTimeConfirmation } from '../../utils/sendEmail'
-
-const airtableApiKey = import.meta.env.AIRTABLE_API_KEY
-const baseId = import.meta.env.AIRTABLE_BASE_ID
-const tableId = import.meta.env.AIRTABLE_TUMMY_TIME_TABLE_ID
+import { findPaidDates, hasUnknownDate } from '../../lib/tummyTimeSchedule'
+import {
+  emailTummyTimeConfirmation,
+  recordTummyTimeSignup,
+  type TummyTimeSignup,
+} from '../../lib/tummyTimeSignup'
+import { getSpotCounts, startPaidSignup } from '../../lib/tummyTimePaidSignup'
 
 const hearAboutUsMap = (hearAboutUs: string) => {
   switch (hearAboutUs) {
@@ -26,7 +27,26 @@ const hearAboutUsMap = (hearAboutUs: string) => {
   }
 }
 
-export const POST: APIRoute = async ({ request }) => {
+// Spots taken per limited date, for the counter on the form.
+export const GET: APIRoute = async () => {
+  try {
+    return new Response(JSON.stringify({ spots: await getSpotCounts() }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
+    })
+  } catch (error) {
+    console.error('Error getting Tummy Time spots:', error)
+    return new Response(JSON.stringify({ error: 'Spots unavailable' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+}
+
+export const POST: APIRoute = async ({ request, url }) => {
   const data = await request.formData()
   const parentName = data.get('parentName')
   const phone = data.get('phone')
@@ -76,74 +96,56 @@ export const POST: APIRoute = async ({ request }) => {
       { status: 400 },
     )
   }
-  console.log('datesAttending', datesAttending)
+
+  const paidDates = findPaidDates(datesAttending)
+  if (hasUnknownDate(datesAttending) || paidDates.length > 1) {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: 'Those dates are not available. Please refresh the page and try again.',
+      }),
+      { status: 400 },
+    )
+  }
+
+  const signup: TummyTimeSignup = {
+    parentName: parentName.toString(),
+    phone: phone?.toString() ?? '',
+    email,
+    childName: childName?.toString() ?? '',
+    birthDate: birthDate.toString(),
+    address: location?.toString() ?? '',
+    areaOfConcern: aoc?.toString() ?? '',
+    hearAboutUs:
+      hearAboutUsOther?.toString() ?? hearAboutUsMap(hearAboutUs as string),
+    consentToPic,
+    datesAttending,
+    eventLocations,
+  }
 
   try {
-    // send to airtable
-    const airtableRes = await fetch(
-      `https://api.airtable.com/v0/${baseId}/${tableId}`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${airtableApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          records: [
-            {
-              fields: {
-                'Parent Name': parentName,
-                'Email Address': email,
-                'Child First Name': childName,
-                'Childs DOB': birthDate,
-                'Tummy Time Dates': datesAttending,
-                Location: eventLocations,
-                'Phone Number': phone,
-                Address: location,
-                "Area's of Concern": aoc,
-                'How did you hear about Tummy Time':
-                  hearAboutUsOther ?? hearAboutUsMap(hearAboutUs as string),
-                'Consent to Pics': consentToPic,
-              },
-            },
-          ],
-          typecast: true,
-        }),
-      },
-    )
-
-    if (!airtableRes.ok) {
-      const errorBody = await airtableRes.json()
-      console.log('Airtable error:', airtableRes.status, errorBody)
-      console.error('Airtable error:', airtableRes.status, errorBody)
-      return new Response(
-        JSON.stringify({ success: false, error: errorBody }),
-        { status: 500 },
-      )
+    // A paid date is only submitted once Stripe confirms the payment (see
+    // completePaidSignup), so hand back the checkout page instead.
+    const [paidDate] = paidDates
+    if (paidDate) {
+      const checkoutUrl = await startPaidSignup(signup, paidDate, url.origin)
+      if (!checkoutUrl) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            full: true,
+            error: `Sorry, ${paidDate.location} just reached capacity. Please pick another date.`,
+          }),
+          { status: 409 },
+        )
+      }
+      return new Response(JSON.stringify({ success: true, checkoutUrl }), {
+        status: 200,
+      })
     }
 
-    // Best-effort: the signup already succeeded above, so a confirmation
-    // email failure shouldn't fail the whole request.
-    try {
-      const combinedLocationDetails = eventLocations
-        .map((loc) => locationDetails[loc])
-        .filter(Boolean)
-        .join('\n\n')
-      const combinedAttachments = eventLocations.flatMap(
-        (loc) => locationAttachments[loc] ?? [],
-      )
-
-      await sendTummyTimeConfirmation(
-        email,
-        (childName as string) ?? '',
-        datesAttending.join(', '),
-        eventLocations.join(', '),
-        combinedLocationDetails || undefined,
-        combinedAttachments,
-      )
-    } catch (error) {
-      console.error('Error sending Tummy Time confirmation email:', error)
-    }
+    await recordTummyTimeSignup(signup)
+    await emailTummyTimeConfirmation(signup)
 
     return new Response(
       JSON.stringify({
@@ -152,9 +154,10 @@ export const POST: APIRoute = async ({ request }) => {
       { status: 200 },
     )
   } catch (error) {
-    console.log('error submitting to airtable', error)
-    return new Response(JSON.stringify({ success: false, errors: error }), {
-      status: 500,
-    })
+    console.error('Error submitting Tummy Time sign-up:', error)
+    return new Response(
+      JSON.stringify({ success: false, error: 'Sign-up failed' }),
+      { status: 500 },
+    )
   }
 }

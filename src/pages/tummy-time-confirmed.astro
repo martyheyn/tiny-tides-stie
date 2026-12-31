@@ -1,0 +1,66 @@
+---
+import Button from '../components/Button.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { stripe } from '../lib/Stripe'
+import {
+  completePaidSignup,
+  isTummyTimeCheckout,
+} from '../lib/tummyTimePaidSignup'
+
+const sessionId = Astro.url.searchParams.get('session_id')
+if (!sessionId) {
+  return Astro.redirect('/groups')
+}
+
+let session
+try {
+  session = await stripe.checkout.sessions.retrieve(sessionId)
+} catch (err) {
+  console.error('Failed to retrieve Tummy Time checkout session', err)
+  return Astro.redirect('/groups')
+}
+
+if (!isTummyTimeCheckout(session) || session.payment_status !== 'paid') {
+  return Astro.redirect('/groups')
+}
+
+// Don't wait on the webhook, so the sign-up is submitted as the page loads.
+// If this fails the webhook retries it, and the payment itself went through.
+try {
+  await completePaidSignup(session)
+} catch (err: any) {
+  console.error('Tummy Time confirmation page:', session.id, err.message)
+}
+---
+
+<BaseLayout pageTitle="Tummy Time Confirmed">
+  <div
+    class="w-full bg-primary h-[76.7vh] flex flex-col gap-y-6 justify-center items-center px-4 text-center"
+  >
+    <h1 class="header-title text-blue-950">You're signed up!</h1>
+    <p class="text-2xl text-blue-950">
+      Your payment went through and your spot is saved. See you at Tummy Time!
+    </p>
+    <p class="text-base text-gray-700">
+      A confirmation email with the details is on its way to your inbox.
+    </p>
+    <a href="/">
+      <Button
+        text="Go Back Home"
+        textColor="#173f69bf"
+        textSize="text-xl"
+      />
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  import { TUMMY_TIME_DRAFT_KEY } from '../lib/tummyTimeSchedule'
+
+  // The saved answers were only needed in case the parent backed out of Stripe.
+  document.addEventListener('astro:page-load', () => {
+    if (window.location.pathname.startsWith('/tummy-time-confirmed')) {
+      sessionStorage.removeItem(TUMMY_TIME_DRAFT_KEY)
+    }
+  })
+</script>

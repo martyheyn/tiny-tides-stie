@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import Modal from "./Modal.svelte";
   import TummyTimeForm from "../forms/TummyTimeForm.svelte";
   import Notification from '../Notification.svelte'
@@ -6,6 +7,18 @@
   let formRes: 'success' | 'error' | null = $state(null)
   
   let modal: Modal;
+
+  // Coming back from Stripe without paying: reopen the form, which still has
+  // their answers.
+  let paymentCancelled = $state(false)
+  onMount(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('tummy-time') !== 'cancelled') return
+    paymentCancelled = true
+    modal.openModal()
+    url.searchParams.delete('tummy-time')
+    window.history.replaceState(window.history.state, '', url)
+  })
 </script>
 
 <button
@@ -18,8 +31,11 @@
 <Modal
   bind:this={modal}
   title="Tummy Time Group"
-  subtitle="Free"
+  subtitle="Free, except where a price is listed"
 >
+  {#if paymentCancelled}
+    <p class="text-sm text-amber-700 py-2">Your payment wasn't completed, so you're not signed up yet. Your answers are still here if you'd like to try again.</p>
+  {/if}
   <TummyTimeForm onResult={(res) => {
     formRes = res;
     modal.closeModal();

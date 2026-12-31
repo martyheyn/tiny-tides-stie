@@ -142,6 +142,28 @@ type TummyTimeFields = {
   'Reminder Sent Dates'?: string
 }
 
+type TummyTimeSignupFields = TummyTimeFields & {
+  'Parent Name': string
+  'Childs DOB': string
+  'Phone Number': string
+  Address: string
+  "Area's of Concern": string
+  'How did you hear about Tummy Time': string
+  'Consent to Pics': boolean
+}
+
+export async function createTummyTimeRecord(
+  fields: TummyTimeSignupFields,
+): Promise<AirtableRecord<TummyTimeSignupFields>> {
+  const result: { records: AirtableRecord<TummyTimeSignupFields>[] } =
+    await airtableRequest(tummyTimeBaseId, tummyTimeTableId, '', {
+      method: 'POST',
+      body: JSON.stringify({ records: [{ fields }], typecast: true }),
+    })
+
+  return result.records[0]
+}
+
 // dateStr must match the MM/DD/YYYY format the sign-up form writes into
 // 'Tummy Time Dates'. Uses filterByFormula rather than fetch-all since this
 // is an exact match, not a fuzzy one — Airtable can do the filtering itself.
